@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alles Gute zum 15. Geburtstag, Tiago!</title>
+  <meta name="description" content="Herzlichen Glückwunsch zum 15. Geburtstag, Tiago — von Mika und Maxi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sunset-1: #ff8a1e;
+      --sunset-2: #ffb347;
+      --sunset-3: #ffd97d;
+      --ember:    #ff5e1a;
+      --focus:    #34e7dd;   /* Aloys Focus-Türkis */
+      --focus-2:  #57d8ff;
+      --violet:   #a877ff;
+      --bg-0:     #05070c;
+      --bg-1:     #0a1220;
+      --ink:      #eaf3ff;
+      --muted:    #9fb2c9;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-0);
+      color: var(--ink);
+      font-family: 'Rajdhani', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* --- Hintergrund: Nachthimmel + Sonnenuntergang am Horizont --- */
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(140% 90% at 50% 118%, rgba(255,138,30,0.55) 0%, rgba(255,94,26,0.28) 20%, rgba(168,119,255,0.14) 40%, rgba(10,18,32,0) 62%),
+        radial-gradient(120% 80% at 50% 120%, rgba(255,217,125,0.35) 0%, rgba(10,18,32,0) 45%),
+        linear-gradient(180deg, #05070c 0%, #070d18 42%, #0c1730 78%, #172a4a 100%);
+    }
+
+    /* leuchtende Sonne am Horizont */
+    .sun {
+      position: fixed;
+      left: 50%;
+      bottom: -140px;
+      width: 460px;
+      height: 460px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #ffe6a8 0%, #ffb347 26%, #ff7a1e 52%, rgba(255,94,26,0) 72%);
+      filter: blur(2px);
+      z-index: 0;
+      animation: sunPulse 7s ease-in-out infinite;
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: translateX(-50%) scale(1);   opacity: 0.95; }
+      50%      { transform: translateX(-50%) scale(1.06); opacity: 1; }
+    }
+
+    /* Berg-Silhouette am unteren Rand (Horizon-Vibe) */
+    .ridge {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      width: 100%;
+      height: 34vh;
+      min-height: 200px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .ridge svg { width: 100%; height: 100%; display: block; }
+
+    /* Focus-Scanlinien */
+    .grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(52,231,221,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(52,231,221,0.05) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(80% 60% at 50% 30%, #000 0%, transparent 80%);
+      -webkit-mask-image: radial-gradient(80% 60% at 50% 30%, #000 0%, transparent 80%);
+    }
+
+    canvas { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+    #confetti { z-index: 6; }
+
+    /* --- Inhalt --- */
+    .wrap {
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6vh 20px 12vh;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      font-size: clamp(11px, 2.4vw, 15px);
+      font-weight: 600;
+      color: var(--focus);
+      margin-bottom: 26px;
+      opacity: 0;
+      animation: rise 0.9s ease-out 0.15s forwards;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: "";
+      width: clamp(24px, 8vw, 60px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--focus));
+    }
+    .eyebrow::after { background: linear-gradient(90deg, var(--focus), transparent); }
+
+    /* Focus-Reticle mit der 15 */
+    .badge {
+      position: relative;
+      width: clamp(150px, 34vw, 230px);
+      height: clamp(150px, 34vw, 230px);
+      margin: 0 auto 30px;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      animation: rise 1s ease-out 0.35s forwards;
+    }
+    .badge .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+    }
+    .badge .ring.outer {
+      border: 1px solid rgba(52,231,221,0.55);
+      box-shadow: 0 0 30px rgba(52,231,221,0.25), inset 0 0 30px rgba(52,231,221,0.12);
+      animation: spin 22s linear infinite;
+    }
+    .badge .ring.outer::before,
+    .badge .ring.outer::after {
+      content: "";
+      position: absolute;
+      width: 10px; height: 10px;
+      border: 2px solid var(--focus);
+      transform: rotate(45deg);
+    }
+    .badge .ring.outer::before { top: -6px; left: 50%; margin-left: -5px; }
+    .badge .ring.outer::after  { bottom: -6px; left: 50%; margin-left: -5px; }
+    .badge .ring.mid {
+      inset: 16px;
+      border: 1px dashed rgba(255,179,71,0.6);
+      animation: spin 30s linear infinite reverse;
+    }
+    .badge .ring.inner {
+      inset: 30px;
+      background: radial-gradient(circle at 50% 40%, rgba(255,179,71,0.16), rgba(5,7,12,0.55));
+      border: 1px solid rgba(255,217,125,0.4);
+      box-shadow: inset 0 0 40px rgba(255,138,30,0.25);
+    }
+    .badge .num {
+      position: relative;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(58px, 13vw, 96px);
+      line-height: 1;
+      background: linear-gradient(180deg, #fff 0%, var(--sunset-3) 45%, var(--sunset-1) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 40px rgba(255,138,30,0.35);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: clamp(30px, 7vw, 66px);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-shadow: 0 0 24px rgba(87,216,255,0.18);
+      opacity: 0;
+      animation: rise 1s ease-out 0.5s forwards;
+    }
+    h1 .name {
+      display: block;
+      margin-top: 10px;
+      font-size: clamp(52px, 15vw, 150px);
+      line-height: 1;
+      background: linear-gradient(105deg, var(--focus-2) 0%, var(--focus) 22%, #fff 46%, var(--sunset-3) 66%, var(--sunset-1) 88%, var(--ember) 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 30px rgba(255,138,30,0.28));
+      animation: shine 6s ease-in-out infinite;
+    }
+
+    .sub {
+      margin: 22px auto 0;
+      max-width: 640px;
+      font-size: clamp(15px, 3.4vw, 21px);
+      color: var(--muted);
+      line-height: 1.6;
+      opacity: 0;
+      animation: rise 1s ease-out 0.7s forwards;
+    }
+
+    .from {
+      margin-top: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 26px;
+      border: 1px solid rgba(52,231,221,0.35);
+      border-radius: 999px;
+      background: rgba(8,16,30,0.5);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: clamp(12px, 2.8vw, 16px);
+      color: var(--ink);
+      opacity: 0;
+      animation: rise 1s ease-out 0.9s forwards;
+    }
+    .from .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--focus);
+      box-shadow: 0 0 12px var(--focus);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+    .from b { color: var(--sunset-3); font-weight: 700; }
+
+    .cta {
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border: 0;
+      padding: 15px 30px;
+      border-radius: 12px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: clamp(14px, 3vw, 18px);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #0a1220;
+      background: linear-gradient(100deg, var(--sunset-3), var(--sunset-1));
+      box-shadow: 0 10px 30px rgba(255,138,30,0.35), 0 0 0 1px rgba(255,217,125,0.4) inset;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      opacity: 0;
+      animation: rise 1s ease-out 1.05s forwards;
+    }
+    .cta:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 40px rgba(255,138,30,0.5); }
+    .cta:active { transform: translateY(0) scale(0.99); }
+
+    .hint {
+      margin-top: 60px;
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(159,178,201,0.5);
+      opacity: 0;
+      animation: rise 1s ease-out 1.3s forwards;
+    }
+
+    /* Ecken-Brackets (Focus HUD) */
+    .hud { position: fixed; inset: 18px; z-index: 4; pointer-events: none; }
+    .hud span {
+      position: absolute; width: 34px; height: 34px;
+      border: 2px solid rgba(52,231,221,0.5);
+    }
+    .hud span.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+    .hud span.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+    .hud span.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+    .hud span.br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+
+    @keyframes rise  { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin  { to { transform: rotate(360deg); } }
+    @keyframes shine { 0%,100% { background-position: 0% center; } 50% { background-position: 100% center; } }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene"></div>
+  <div class="sun"></div>
+  <div class="grid"></div>
+
+  <div class="ridge" aria-hidden="true">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0b1526"/>
+          <stop offset="100%" stop-color="#05070c"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#rg)" d="M0,220 L120,180 L240,240 L360,150 L470,210 L600,120 L720,200 L840,140 L980,230 L1100,160 L1240,250 L1360,190 L1440,240 L1440,320 L0,320 Z"/>
+    </svg>
+  </div>
+
+  <canvas id="embers"></canvas>
+  <canvas id="confetti"></canvas>
+
+  <div class="hud" aria-hidden="true">
+    <span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span>
+  </div>
+
+  <main class="wrap">
+    <div class="eyebrow">Happy Birthday</div>
+
+    <div class="badge" aria-hidden="true">
+      <div class="ring outer"></div>
+      <div class="ring mid"></div>
+      <div class="ring inner"></div>
+      <div class="num">15</div>
+    </div>
+
+    <h1>
+      Alles Gute zum 15. Geburtstag
+      <span class="name">Tiago</span>
+    </h1>
+
+    <p class="sub">
+      Ein neues Level ist freigeschaltet. 🌅 Möge dein 15. Jahr genauso legendär
+      werden wie eine Reise durch die verbotenen Weiten — voller Abenteuer,
+      guter Freunde und großer Momente.
+    </p>
+
+    <div class="from">
+      <span class="dot"></span> Von <b>Mika</b> und <b>Maxi</b>
+    </div>
+
+    <div>
+      <button class="cta" id="celebrate" type="button">🎉 Konfetti abfeuern</button>
+    </div>
+
+    <div class="hint">Focus aktiv · Scanne den Horizont</div>
+  </main>
+
+  <script>
+    /* ---------- Funken / Embers (Hintergrund) ---------- */
+    (function () {
+      const c = document.getElementById('embers');
+      const ctx = c.getContext('2d');
+      let w, h, embers = [];
+      const COUNT = 70;
+
+      function resize() {
+        w = c.width = innerWidth;
+        h = c.height = innerHeight;
+      }
+      function spawn() {
+        return {
+          x: Math.random() * w,
+          y: h + Math.random() * h,
+          r: Math.random() * 2.2 + 0.6,
+          vy: -(Math.random() * 0.6 + 0.25),
+          vx: (Math.random() - 0.5) * 0.35,
+          a: Math.random() * 0.6 + 0.2,
+          hue: Math.random() > 0.5 ? 32 : 178   // orange oder türkis
+        };
+      }
+      function init() {
+        resize();
+        embers = Array.from({ length: COUNT }, spawn);
+      }
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const e of embers) {
+          e.x += e.vx; e.y += e.vy;
+          e.a -= 0.0009;
+          if (e.y < -10 || e.a <= 0) Object.assign(e, spawn());
+          const col = e.hue === 32 ? '255,150,60' : '80,225,220';
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + col + ',' + e.a.toFixed(3) + ')';
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = 'rgba(' + col + ',0.8)';
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      addEventListener('resize', init);
+      init(); tick();
+    })();
+
+    /* ---------- Konfetti ---------- */
+    (function () {
+      const c = document.getElementById('confetti');
+      const ctx = c.getContext('2d');
+      let w, h, pieces = [];
+      const COLORS = ['#ffd97d', '#ffb347', '#ff8a1e', '#ff5e1a', '#34e7dd', '#57d8ff', '#a877ff', '#ffffff'];
+
+      function resize() { w = c.width = innerWidth; h = c.height = innerHeight; }
+      resize();
+      addEventListener('resize', resize);
+
+      function burst(n) {
+        const cx = w / 2, cy = h * 0.32;
+        for (let i = 0; i < n; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 11 + 4;
+          pieces.push({
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 4,
+            g: 0.16 + Math.random() * 0.12,
+            size: Math.random() * 8 + 4,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.3,
+            color: COLORS[(Math.random() * COLORS.length) | 0],
+            life: 1,
+            shape: Math.random() > 0.5 ? 'rect' : 'tri'
+          });
+        }
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = pieces.length - 1; i >= 0; i--) {
+          const p = pieces[i];
+          p.vy += p.g;
+          p.vx *= 0.99;
+          p.x += p.vx; p.y += p.vy;
+          p.rot += p.vr;
+          p.life -= 0.006;
+          if (p.life <= 0 || p.y > h + 40) { pieces.splice(i, 1); continue; }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+          ctx.fillStyle = p.color;
+          if (p.shape === 'rect') {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(0, -p.size / 2);
+            ctx.lineTo(p.size / 2, p.size / 2);
+            ctx.lineTo(-p.size / 2, p.size / 2);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+
+      window.__party = () => { burst(160); };
+      document.getElementById('celebrate').addEventListener('click', () => burst(200));
+
+      // Auto-Start beim Laden
+      addEventListener('load', () => {
+        setTimeout(() => burst(180), 600);
+        setTimeout(() => burst(120), 1400);
+      });
+    })();
+  </script>
+</body>
+</html>
